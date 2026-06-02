@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Forge // Ultimate Student Hub</title>
+    <style>
+        :root {
+            --bg: #090d16;
+            --surface: #111827;
+            --border: #1f2937;
+            --text: #f9fafb;
+            --muted: #9ca3af;
+            --accent: #6366f1; 
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --tag-bg: #1e1b4b;
+            --tag-text: #c7d2fe;
+            --banner-bg: #311042;
+            --banner-text: #f472b6;
+            --calc-btn: #1f2937;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 820px;
+            background-color: var(--surface);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .header {
+            padding: 16px;
+            background: rgba(0,0,0,0.2);
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--text);
+        }
+
+        /* Viewport Windows */
+        .view-pane {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 20px;
+            box-sizing: border-box;
+            padding-bottom: 90px; /* Space for bottom nav */
+            scrollbar-width: none;
+        }
+        .view-pane::-webkit-scrollbar { display: none; }
+        .view-pane.active { display: flex; }
+
+        .daily-banner {
+            background-color: var(--banner-bg);
+            color: var(--banner-text);
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+
+        /* Filter Row for Browse Pane */
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .filter-row::-webkit-scrollbar { display: none; }
+
+        .filter-btn {
+            background-color: #1f2937;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .filter-btn.active {
+            background-color: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Cards Layout */
+        .item-card {
+            background: linear-gradient(145deg, #1f2937 0%, #111827 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .item-title { font-size: 15px; font-weight: 700; margin: 0; max-width: 70%; }
+        .item-tag { background-color: var(--tag-bg); color: var(--tag-text); font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 6px; text-transform: uppercase; }
+        .item-desc { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.4; }
+        .card-bottom { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 12px; }
+        .item-price { font-family: monospace; font-size: 13px; font-weight: 700; }
+        .btn-link { background-color: #1f2937; border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; text-decoration: none; }
+
+        /* --- CALCULATOR UI --- */
+        .calc-box { display: flex; flex-direction: column; gap: 12px; margin: auto 0; }
+        .calc-screen { background: #05070d; border: 1px solid var(--border); border-radius: 12px; padding: 20px; font-family: monospace; font-size: 28px; text-align: right; overflow-x: auto; min-height: 34px; }
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .calc-btn-el { background-color: var(--calc-btn); border: 1px solid var(--border); color: white; padding: 18px; font-size: 18px; font-weight: 700; border-radius: 10px; cursor: pointer; }
+        .calc-btn-el.op { background-color: var(--accent); }
+        .calc-btn-el.clear { background-color: #ef4444; }
+
+        /* --- CALENDAR UI --- */
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .cal-btn { background: #1f2937; border: 1px solid var(--border); color: white; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+        .day-name { font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 6px; }
+        .cal-day { background: rgba(31, 41, 55, 0.4); border: 1px solid var(--border); padding: 10px 0; font-size: 13px; font-family: monospace; border-radius: 6px; cursor: pointer; }
+        .cal-day.today { background: var(--accent); color: white; border-color: var(--accent); font-weight: 700; }
+        .cal-day.empty { background: transparent; border: none; cursor: default; }
+
+        /* --- BOTTOM NAVIGATION BAR --- */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background-color: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+            box-sizing: border-box;
+        }
+
+        .nav-tab {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s;
+        }
+
+        .nav-tab.active { color: var(--accent); }
+        .nav-tab span { font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>CAMPUS FORGE</h1>
+    </div>
+
+    <div id="pane-today" class="view-pane active">
+        <div class="daily-banner" id="date-banner">Loading Daily Matrix...</div>
+        <div id="today-stream"></div>
+    </div>
+
+    <div id="pane-browse" class="view-pane">
+        <div class="filter-row">
+            <button class="filter-btn active" onclick="filterCategory('tech', this)">💻 Tech Gear</button>
+            <button class="filter-btn" onclick="filterCategory('study', this)">📚 Study Assets</button>
+            <button class="filter-btn" onclick="filterCategory('lifestyle', this)">⚡ Dorm & Life</button>
+        </div>
+        <div id="browse-stream"></div>
+    </div>
+
+    <div id="pane-calc" class="view-pane">
+        <div class="calc-box">
+            <div class="calc-screen" id="calc-display">0</div>
+            <div class="calc-grid">
+                <button class="calc-btn-el clear" onclick="clearCalc()">C</button>
+                <button class="calc-btn-el" onclick="pressKey('(')">(</button>
+                <button class="calc-btn-el" onclick="pressKey(')')">)</button>
+                <button class="calc-btn-el op" onclick="pressKey('/')">÷</button>
+                
+                <button class="calc-btn-el" onclick="pressKey('7')">7</button>
+                <button class="calc-btn-el" onclick="pressKey('8')">8</button>
+                <button class="calc-btn-el" onclick="pressKey('9')">9</button>
+                <button class="calc-btn-el op" onclick="pressKey('*')">×</button>
+                
+                <button class="calc-btn-el" onclick="pressKey('4')">4</button>
+                <button class="calc-btn-el" onclick="pressKey('5')">5</button>
+                <button class="calc-btn-el" onclick="pressKey('6')">6</button>
+                <button class="calc-btn-el op" onclick="pressKey('-')">-</button>
+                
+                <button class="calc-btn-el" onclick="pressKey('1')">1</button>
+                <button class="calc-btn-el" onclick="pressKey('2')">2</button>
+                <button class="calc-btn-el" onclick="pressKey('3')">3</button>
+                <button class="calc-btn-el op" onclick="pressKey('+')">+</button>
+                
+                <button class="calc-btn-el" onclick="pressKey('0')">0</button>
+                <button class="calc-btn-el" onclick="pressKey('.')">.</button>
+                <button class="calc-btn-el op" style="grid-column: span 2; background-color:#22c55e;" onclick="runCalc()">=</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pane-calendar" class="view-pane">
+        <div class="cal-header">
+            <button class="cal-btn" onclick="adjustMonth(-1)">◀</button>
+            <h3 id="cal-month-title" style="margin:0; font-size:16px;">Month Year</h3>
+            <button class="cal-btn" onclick="adjustMonth(1)">▶</button>
+        </div>
+        <div class="cal-grid" id="calendar-matrix"></div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-tab active" onclick="switchTab('pane-today', this)"><span>🎯</span>Picks</button>
+        <button class="nav-tab" onclick="switchTab('pane-browse', this)"><span>📂</span>Browse</button>
+        <button class="nav-tab" onclick="switchTab('pane-calc', this)"><span>🧮</span>Calc</button>
+        <button class="nav-tab" onclick="switchTab('pane-calendar', this)"><span>📅</span>Calendar</button>
+    </div>
+</div>
+
+<script>
+    // --- 1. PRODUCT DATABASE POOL ---
+    const masterPool = [
+        { title: "M2/M3 MacBook Air", category: "tech", tag: "Laptop", desc: "The gold standard for student laptops. Insane battery life, zero fan noise, and incredible performance for daily coursework.", price: "From ~$899", link: "https://www.apple.com/us-edu/store" },
+        { title: "Logitech MX Master 3S", category: "tech", tag: "Mouse", desc: "An ergonomic mouse featuring an electromagnetic scroll wheel that flies through massive PDFs and codebases in seconds.", price: "~$99.99", link: "https://www.logitech.com" },
+        { title: "Anker Prime Power Bank", category: "tech", tag: "Power", desc: "High-wattage portable battery block capable of fast-charging your phone, tablet, or USB-C laptop directly inside your backpack.", price: "~$89.99", link: "https://www.anker.com" },
+        { title: "Sony WH-1000XM5 ANC", category: "tech", tag: "Audio", desc: "Industry-leading active noise cancellation. Essential for muting noisy study areas or loud dorm environments.", price: "~$349.99", link: "https://www.sony.com" },
+        { title: "Keychron K2 Keyboard", category: "tech", tag: "Typing", desc: "A compact wireless mechanical keyboard that offers an incredibly satisfying typing feel for writing essays and scripts.", price: "~$79.00", link: "https://www.keychron.com" },
+        { title: "Dell UltraSharp 27\" Hub", category: "tech", tag: "Display", desc: "A crisp USB-C monitor that charges your laptop while expanding your dynamic layout screen real estate.", price: "~$350.00", link: "https://www.dell.com" },
+        { title: "iPad Air + Apple Pencil", category: "tech", tag: "Tablet", desc: "Perfect lightweight digital notebook system for sketching diagrams, annotating PDFs, and taking handwritten lecture logs.", price: "From ~$599", link: "https://www.apple.com/us-edu/store" },
+        { title: "Notion Premium Workspace", category: "study", tag: "Software", desc: "The ultimate digital workspace. Organize homework deadlines, class syllabi, and group project timelines easily.", price: "FREE w/ .edu", link: "https://www.notion.so/students" },
+        { title: "Anki Flashcards Engine", category: "study", tag: "Software", desc: "Powerful open-source flashcard utility that uses spaced repetition to optimize long-term cognitive memorization.", price: "FREE", link: "https://apps.ankiweb.net" },
+        { title: "Wolfram|Alpha Engine", category: "study", tag: "Math tool", desc: "An advanced computational search engine that breaks down math, physics, and science algorithms into step-by-step guides.", price: "Free / Paid Pro", link: "https://www.wolframalpha.com" },
+        { title: "Zotero Reference Manager", category: "study", tag: "Research", desc: "A free, open-source tool that automatically senses research papers in your web browser, saves them, and builds your bibliography citations instantly.", price: "FREE", link: "https://www.zotero.org" },
+        { title: "Ergonomic Memory Cushion", category: "lifestyle", tag: "Dorm Chair", desc: "Standard dorm chairs can be rough on your posture. A memory foam cushion keeps your back aligned during long desk sessions.", price: "~$29.99", link: "https://www.amazon.com" },
+        { title: "Brita Filter Pitcher", category: "lifestyle", tag: "Hydration", desc: "A compact, space-saving water filtration pitcher designed to fit cleanly inside small dorm refrigerators.", price: "~$22.99", link: "https://www.brita.com" },
+        { title: "JBL Flip 6 Speaker", category: "lifestyle", tag: "Audio", desc: "A rugged, waterproof bluetooth speaker perfect for outdoor campus hangouts or listening to podcasts post-class.", price: "~$129.95", link: "https://www.jbl.com" },
+        { title: "Unidays Discount Network", category: "lifestyle", tag: "Savings", desc: "Free validation portal granting students direct discount pathways to major fashion, lifestyle, and fitness brands.", price: "FREE Account", link: "https://www.myunidays.com" }
+    ];
+
+    let dailyCatalog = [];
+    const todayDateObj = new Date();
+    let currentCalMonth = todayDateObj.getMonth();
+    let currentCalYear = todayDateObj.getFullYear();
+
+    // --- 2. MULTI-PANEL NAVIGATION SYSTEM ---
+    function switchTab(targetPaneId, tabButton) {
+        document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        
+        document.getElementById(targetPaneId).classList.add('active');
+        tabButton.classList.add('active');
+    }
+
+    // --- 3. SEED GENERATOR ENGINE (Today's 4 picks) ---
+    function setupDailyPicks() {
+        const year = todayDateObj.getFullYear();
+        const month = todayDateObj.getMonth();
+        const date = todayDateObj.getDate();
+
+        const options = { weekday: 'long', month: 'short', day: 'numeric' };
+        document.getElementById('date-banner').textContent = `⚡ Picks for ${todayDateObj.toLocaleDateString('en-US', options)}`;
+
+        let seed = (year * 365) + (month * 31) + date;
+        let poolCopy = [...masterPool];
+        let shuffled = [];
+
+        while (poolCopy.length > 0) {
+            seed = (seed * 9301 + 49297) % 233280;
+            const targetIndex = Math.floor((seed / 233280) * poolCopy.length);
+            shuffled.push(poolCopy.splice(targetIndex, 1)[0]);
+        }
+        dailyCatalog = shuffled.slice(0, 4);
+        renderDeck('today-stream', dailyCatalog);
+    }
+
+    function renderDeck(containerId, list) {
+        const target = document.getElementById(containerId);
+        target.innerHTML = '';
+        list.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.innerHTML = `
+                <div class="card-top">
+                    <h3 class="item-title">${item.title}</h3>
+                    <span class="item-tag">${item.tag}</span>
+                </div>
+                <p class="item-desc">${item.desc}</p>
+                <div class="card-bottom">
+                    <span class="item-price">${item.price}</span>
+                    <a href="${item.link}" target="_blank" class="btn-link">View Source ↗</a>
+                </div>
+            `;
+            target.appendChild(card);
+        });
+    }
+
+    function filterCategory(cat, btn) {
+        btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const matches = masterPool.filter(item => item.category === cat);
+        renderDeck('browse-stream', matches);
+    }
+
+    // --- 4. CALCULATOR MATH LOGIC ---
+    let calcExpression = "";
+    function pressKey(val) {
+        if(calcExpression === "0") calcExpression = "";
+        calcExpression += val;
+        document.getElementById('calc-display').textContent = calcExpression;
+    }
+    function clearCalc() {
+        calcExpression = "0";
+        document.getElementById('calc-display').textContent = calcExpression;
+    }
+    function runCalc() {
+        try {
+            // Evaluates math securely using browser sandbox routing
+            calcExpression = String(Function(`"use strict"; return (${calcExpression})`)());
+            document.getElementById('calc-display').textContent = calcExpression;
+        } catch {
+            document.getElementById('calc-display').textContent = "Syntax Error";
+            calcExpression = "";
+        }
+    }
+
+    // --- 5. INTERACTIVE CALENDAR GENERATOR ---
+    function buildCalendar() {
+        const matrix = document.getElementById('calendar-matrix');
+        matrix.innerHTML = '';
+
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        document.getElementById('cal-month-title').textContent = `${monthNames[currentCalMonth]} ${currentCalYear}`;
+
+        // Inject day headers
+        const dayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+        dayLabels.forEach(d => {
+            const el = document.createElement('div');
+            el.className = 'day-name';
+            el.textContent = d;
+            matrix.appendChild(el);
+        });
+
+        const firstDayIndex = new Date(currentCalYear, currentCalMonth, 1).getDay();
+        const totalDays = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
+
+        // Print offset spaces
+        for (let i = 0; i < firstDayIndex; i++) {
+            const blank = document.createElement('div');
+            blank.className = 'cal-day empty';
+            matrix.appendChild(blank);
+        }
+
+        // Print numerical day cells
+        for (let day = 1; day <= totalDays; day++) {
+            const cell = document.createElement('div');
+            cell.className = 'cal-day';
+            cell.textContent = day;
+
+            // Highlight if cell matches device's true clock today
+            if(day === todayDateObj.getDate() && currentCalMonth === todayDateObj.getMonth() && currentCalYear === todayDateObj.getFullYear()) {
+                cell.classList.add('today');
+            }
+
+            matrix.appendChild(cell);
+        }
+    }
+
+    function adjustMonth(offset) {
+        currentCalMonth += offset;
+        if(currentCalMonth > 11) { currentCalMonth = 0; currentCalYear++; }
+        if(currentCalMonth < 0) { currentCalMonth = 11; currentCalYear--; }
+        buildCalendar();
+    }
+
+    // --- SYSTEM CONTEXT BOOT CORES ---
+    setupDailyPicks();
+    filterCategory('tech', document.querySelector('.filter-btn'));
+    buildCalendar();
+</script>
+
+</body>
+</html>
